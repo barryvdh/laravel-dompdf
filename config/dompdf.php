@@ -21,6 +21,14 @@ return [
     'convert_entities' => true,
 
     /*
+     * The filesystem disk that PDF::save() writes to when it is not given a disk
+     * as its second argument. Null keeps the current behaviour of writing through
+     * the local filesystem. Set it to a disk name from config/filesystems.php to
+     * send every saved PDF somewhere else.
+     */
+    'disk' => null,
+
+    /*
     |--------------------------------------------------------------------------
     | PDF/A Compliance
     |--------------------------------------------------------------------------
