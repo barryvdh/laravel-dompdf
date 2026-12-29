@@ -64,6 +64,14 @@ You can change the orientation and paper size, and hide or show errors (by defau
 
 If you need the output as a string, you can get the rendered PDF with the output() function, so you can save/output it yourself.
 
+`save()` takes a filesystem disk as its second argument, and writes through `Storage::disk()` when one is given:
+
+```php
+    Pdf::loadHTML($html)->save('invoices/order-2041.pdf', 's3')
+```
+
+Set `dompdf.disk` in the published config to use the same disk for every `save()` call without naming it each time. Left at `null`, `save()` writes to the local filesystem.
+
 Use `php artisan vendor:publish` to create a config file located at `config/dompdf.php` which will allow you to define local configurations to change some settings (default paper etc).
 You can also use your ConfigProvider to set certain keys.
 
