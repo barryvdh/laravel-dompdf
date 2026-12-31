@@ -139,6 +139,7 @@ class PDF
      */
     public function loadView(string $view, array $data = [], array $mergeData = [], ?string $encoding = null): self
     {
+        /** @var view-string $view Larastan types the view name of Factory::make() as view-string */
         $html = $this->view->make($view, $data, $mergeData)->render();
         return $this->loadHTML($html, $encoding);
     }
