@@ -152,6 +152,43 @@ class PdfTest extends TestCase
         $this->assertEquals($content, $pdf->output());
     }
 
+    public function testSaveThenStream(): void
+    {
+        $filename = public_path().'/my_stored_then_streamed_file.pdf';
+
+        // Dompdf embeds DejaVu Sans again each time it outputs the document
+        $pdf = Facade\Pdf::loadHTML('<p style="font-family: DejaVu Sans">Test</p>');
+        $pdf->save($filename);
+        $content = (string) file_get_contents($filename);
+        $response = $pdf->stream('test.pdf');
+
+        $this->assertSame(strlen($content), strlen((string) $response->getContent()));
+        $this->assertSame($content, $response->getContent());
+        $this->assertSame($content, $pdf->output());
+    }
+
+    public function testOutputAfterChanges(): void
+    {
+        $pdf = Facade\Pdf::loadHTML('<h1>Test</h1>');
+        $output = $pdf->output();
+
+        $pdf->loadHTML('<h1>Other test</h1>');
+        $this->assertNotSame($output, $pdf->output());
+
+        $pdf->setEncryption('secret');
+        $this->assertStringContainsString('/Encrypt', $pdf->output());
+
+        config(['dompdf.pdfa.enabled' => true]);
+        $pdf = Facade\Pdf::loadHTML('<h1 style="font-family: DejaVu Sans">Test</h1>');
+        $pdf->output(['compress' => 0]);
+
+        $pdf->addEmbeddedFile(__DIR__.'/views/test.blade.php', 'test.html', '', 'text/html');
+        $this->assertStringContainsString('/EmbeddedFile', $pdf->output(['compress' => 0]));
+
+        $pdf->setAdditionalXmpRdf('<rdf:Description rdf:about="" xmlns:test="urn:test"><test:Marker>1</test:Marker></rdf:Description>');
+        $this->assertStringContainsString('<test:Marker>1</test:Marker>', $pdf->output(['compress' => 0]));
+    }
+
     public function testMultipleInstances(): void
     {
         $pdf1 = Facade\Pdf::loadHTML('<h1>Test</h1>');
