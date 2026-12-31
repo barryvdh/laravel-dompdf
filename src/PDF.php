@@ -63,6 +63,16 @@ class PDF
     /** @var bool */
     protected $rendered = false;
 
+    /**
+     * The serialized PDF, reused by later output() calls with the same options
+     *
+     * @var string|null
+     */
+    protected $output;
+
+    /** @var array<string, int> */
+    protected $outputOptions = [];
+
     /** @var bool */
     protected $showWarnings;
 
@@ -215,7 +225,14 @@ class PDF
         if (!$this->rendered) {
             $this->render();
         }
-        return (string) $this->dompdf->output($options);
+
+        // Dompdf embeds the fonts again on every output() call, so serialize the document once
+        if ($this->output === null || $this->outputOptions !== $options) {
+            $this->output = (string) $this->dompdf->output($options);
+            $this->outputOptions = $options;
+        }
+
+        return $this->output;
     }
 
     /**
@@ -269,6 +286,7 @@ class PDF
      */
     public function render(): void
     {
+        $this->output = null;
         $this->dompdf->render();
 
         if ($this->showWarnings) {
@@ -304,6 +322,7 @@ class PDF
         }
 
         $canvas->get_cpdf()->addEmbeddedFile($filePath, $name, $description, $mimeType);
+        $this->output = null;
         return $this;
     }
 
@@ -324,6 +343,7 @@ class PDF
         }
 
         $canvas->get_cpdf()->setAdditionalXmpRdf($xmpRdf);
+        $this->output = null;
         return $this;
     }
 
