@@ -158,6 +158,10 @@ class PDF
         $this->dompdf->getOptions()->setIsFontSubsettingEnabled($enabled);
         $this->dompdf->getOptions()->setDefaultFont("DejaVu Sans");
 
+        // The canvas reads isPdfAEnabled when it is created, setOptions() creates a new one
+        $this->dompdf->setOptions($this->dompdf->getOptions());
+        $this->rendered = false;
+
         $font_metrics = $this->dompdf->getFontMetrics();
         $font_metrics->setFontFamily("courier", $font_metrics->getFamily("DejaVu Sans Mono"));
         $font_metrics->setFontFamily("fixed", $font_metrics->getFamily("DejaVu Sans Mono"));

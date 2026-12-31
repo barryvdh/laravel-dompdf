@@ -4,6 +4,7 @@ namespace Barryvdh\DomPDF\Tests;
 
 use Barryvdh\DomPDF\Facade;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class PdfTest extends TestCase
@@ -102,6 +103,25 @@ class PdfTest extends TestCase
         $this->assertNotEmpty($response->getContent());
         $this->assertEquals('application/pdf', $response->headers->get('Content-Type'));
         $this->assertEquals("attachment; filename=Testfile.pdf; filename*=utf-8''Test%25file.pdf", $response->headers->get('Content-Disposition'));
+    }
+
+    public function testSetPdfA(): void
+    {
+        // setPdfA() saves font families in the font directory, which does not exist in the test app
+        $fontDir = sys_get_temp_dir().'/laravel-dompdf-fonts-'.uniqid();
+        File::ensureDirectoryExists($fontDir);
+        config(['dompdf.options.font_dir' => $fontDir, 'dompdf.options.font_cache' => $fontDir]);
+        $html = '<p style="font-family: DejaVu Sans">Test</p>';
+
+        $enabled = Facade\Pdf::loadHTML($html)->setPdfA()->output();
+
+        config(['dompdf.pdfa.enabled' => true]);
+        $disabled = Facade\Pdf::loadHTML($html)->setPdfA(false)->output();
+
+        File::deleteDirectory($fontDir);
+
+        $this->assertSame(1, substr_count($enabled, '/GTS_PDFA1'));
+        $this->assertSame(0, substr_count($disabled, '/GTS_PDFA1'));
     }
 
     public function testSaveOnDisk(): void
